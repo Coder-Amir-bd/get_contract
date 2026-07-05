@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Aethelgard — styles
+   Sections: base/cursor, glass panels, text effects, petals/fireflies,
+   sound control, scroll hint, accessibility
+   ========================================================================== */
+
+body {
+  background-color: #0a0b0b;
+  cursor: none;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+/* Only hide the native cursor on devices that actually have a precise
+   pointer — touch devices keep the normal cursor/tap behavior. */
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+  .custom-cursor { display: none; }
+}
+
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 3px;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(50px);
+  -webkit-backdrop-filter: blur(50px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+}
+
+.glass-luxury {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+  backdrop-filter: blur(60px);
+  -webkit-backdrop-filter: blur(60px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.glass-luxury::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+  transform: skewX(-25deg);
+  transition: 0.75s;
+}
+.glass-luxury:hover::after { left: 150%; }
+
+.text-glow { text-shadow: 0 0 20px rgba(255, 255, 255, 0.35); }
+
+.hero-shimmer {
+  background: linear-gradient(90deg, #fff, #ffb3b3, #d4af37, #ffb3b3, #fff);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 8s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.crystal-reveal span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(1.1) translateY(10px);
+  animation: crystal-materialize 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes crystal-materialize {
+  0% { opacity: 0; filter: blur(10px); transform: scale(1.1) translateY(10px); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1) translateY(0); }
+}
+
+.custom-cursor {
+  width: 15px;
+  height: 15px;
+  background: rgba(255, 128, 171, 0.6);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 10000;
+  transition: transform 0.15s ease-out, width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: screen;
+  box-shadow: 0 0 25px rgba(255, 128, 171, 0.8), 0 0 50px rgba(255, 128, 171, 0.4);
+}
+
+.firefly {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 10px #ffb3b3, 0 0 20px #ffb3b3;
+  opacity: 0;
+  z-index: 5;
+}
+
+.magnetic { transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+
+.bloom-container {
+  filter: drop-shadow(0 0 30px rgba(255, 128, 171, 0.2));
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 1s;
+}
+
+.petal-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+.floating-petal { position: absolute; pointer-events: none; will-change: transform; }
+
+/* ---------- Sound toggle: large and hard to miss ---------- */
+.sound-toggle {
+  position: fixed; top: 18px; right: 18px; z-index: 9000;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 22px 14px 16px; border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: #f1f1f1;
+  font-family: 'Manrope', sans-serif;
+  font-size: .85rem; font-weight: 500; letter-spacing: .03em;
+  box-shadow: 0 8px 26px rgba(0,0,0,.4);
+  transition: all .3s cubic-bezier(.22,1,.36,1);
+  cursor: pointer;
+}
+.sound-toggle:hover {
+  color: #ff80ab; border-color: rgba(255,128,171,.5);
+  box-shadow: 0 8px 30px rgba(209,2,53,.35), 0 0 26px rgba(212,175,55,.25);
+  transform: translateY(-2px);
+}
+.sound-toggle svg { position: relative; z-index: 2; color: #d4af37; }
+.sound-toggle[aria-pressed="true"] svg { color: #ff80ab; }
+.sound-toggle[aria-pressed="true"] .wave { opacity: 1; }
+.sound-toggle .wave { opacity: .35; transition: opacity .3s; }
+.sound-toggle-label { position: relative; z-index: 2; }
+.sound-toggle-ring {
+  position: absolute; inset: -6px; border-radius: 999px;
+  border: 1.5px solid #ff80ab;
+  opacity: 0; animation: soundPulse 2.2s ease-out infinite;
+}
+.sound-toggle[aria-pressed="true"] .sound-toggle-ring { animation: none; opacity: 0; }
+@keyframes soundPulse {
+  0% { opacity: .7; transform: scale(0.9); }
+  80% { opacity: 0; transform: scale(1.35); }
+  100% { opacity: 0; }
+}
+@media (max-width: 480px) {
+  .sound-toggle { top: auto; bottom: 18px; right: 50%; transform: translateX(50%); }
+  .sound-toggle:hover { transform: translateX(50%) translateY(-2px); }
+}
+
+/* ---------- Scroll hint ---------- */
+.scroll-hint {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: .7rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #c4c7c7;
+  animation: hintFloat 2.4s ease-in-out infinite;
+  cursor: pointer;
+  z-index: 20;
+}
+@keyframes hintFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); opacity: .6; }
+  50% { transform: translateX(-50%) translateY(6px); opacity: 1; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .crystal-reveal span { opacity: 1 !important; filter: none !important; transform: none !important; }
+  .petal-container, .firefly, .custom-cursor { display: none !important; }
+  body { cursor: auto; }
+}
